@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tekshiruv</title><link rel="manifest" href="manifest.json">
+<style>body{font:16px/1.5 system-ui;margin:16px;background:#fff;color:#111}p{margin:6px 0;padding:8px 10px;border-radius:8px;background:#f1f1f1;word-break:break-word}.ok{background:#d9f2dd}.no{background:#fbdcdc}</style></head>
+<body><h2>Jinoyat — o‘rnatish tekshiruvi</h2><div id="o"></div>
+<script>
+const o=document.getElementById('o');
+const log=(t,ok)=>{const p=document.createElement('p');p.className=ok===undefined?'':ok?'ok':'no';p.textContent=(ok===undefined?'':ok?'✓ ':'✗ ')+t;o.appendChild(p)};
+log('Manzil: '+location.href);
+(async()=>{
+ try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();
+  log('index.html: '+r.status+', manifest havolasi '+(t.includes('rel="manifest"')?'bor':'YO‘Q'),r.ok&&t.includes('rel="manifest"'));
+  log('index.html ichida "icon-192" yo‘li: '+(t.includes('icons/')?'ESKI (icons/ papka)':'yangi'),!t.includes('icons/'));
+ }catch(e){log('index.html o‘qilmadi: '+e,false)}
+ let m;
+ try{const r=await fetch('manifest.json',{cache:'no-store'});m=await r.json();
+  log('manifest.json: '+r.status+', nomi: '+m.name+', display: '+m.display,r.ok&&m.name);
+ }catch(e){log('manifest.json o‘qilmadi: '+e,false)}
+ if(m&&m.icons)for(const i of m.icons){
+  await new Promise(res=>{const im=new Image();im.onload=()=>{log(i.src+' ochildi: '+im.naturalWidth+'x'+im.naturalHeight+' (kerak: '+i.sizes+')',im.naturalWidth+'x'+im.naturalHeight==i.sizes);res()};im.onerror=()=>{log(i.src+' TOPILMADI (404)',false);res()};im.src=new URL(i.src,location.href).href+'?t='+Date.now()});
+ }
+ try{const rg=await navigator.serviceWorker.getRegistration();log('Service worker: '+(rg?(rg.active?'faol':'o‘rnatilmoqda'):'YO‘Q'),!!(rg&&rg.active))}catch(e){log('Service worker xato: '+e,false)}
+ try{const r=await fetch('sw.js',{cache:'no-store'});const t=await r.text();log('sw.js: '+r.status+', versiya '+(t.match(/const C='([^']+)'/)||[])[1],r.ok)}catch(e){log('sw.js o‘qilmadi',false)}
+ log('Chrome o‘rnatishga ruxsat signali kutilmoqda (10 soniya)...');
+})();
+addEventListener('beforeinstallprompt',e=>{log('Chrome: ilova O‘RNATISHGA TAYYOR ✔',true)});
+addEventListener('appinstalled',()=>log('O‘rnatildi',true));
+</script></body></html>
